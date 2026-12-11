@@ -1,10 +1,9 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Ein erfundener Reichsbahn-Versuch, ein tatsächlich gestarteter Robotron."><title>Der Plan denkt mit · Berlin 1988</title><link rel="stylesheet" href="stil.css"><script src="fahrt.js" defer></script><style>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Am Schalter erfunden, im Labor wirklich gebaut: eine fiktive Robotron-Reiseauskunft und ein LISP-Coprozessor aus Ost-Berlin, 1987/88."><meta property="og:description" content="Am Schalter erfunden, im Labor wirklich gebaut: eine fiktive Robotron-Reiseauskunft und ein LISP-Coprozessor aus Ost-Berlin, 1987/88."><title>Der Plan denkt mit · Berlin 1988</title><link rel="stylesheet" href="stil.css"><script src="fahrt.js" defer></script><style>
 .lisp-wende{border-top:3px solid #a7ad86;padding:2.3rem 0;background:linear-gradient(100deg,#181f1b 0%,transparent 90%)}
 .lisp-wende .wende-text{border-left:4px solid #ce8b65;padding:.3rem 1rem;margin-bottom:1.55rem}
 .lisp-wende h2{max-width:23ch;line-height:1.02}
 .lisp-wende p:not(.tag){max-width:67ch}
-.lisp-wende .lisp-konflikt{font-size:clamp(1.05rem,2.2vw,1.35rem);font-weight:bold;margin:0 0 1.3rem}
 .lisp-wende details{border:1px solid #a7ad86;margin-top:1.3rem;padding:.7rem 1rem;background:#1a2218}
 .lisp-wende summary{color:#f4edcc;font-weight:700;cursor:pointer;padding:.3rem 0}
 .lisp-wende summary:focus-visible{outline:2px solid #ffc092;outline-offset:3px}
@@ -33,7 +32,6 @@
 
 <section class="lisp-wende" id="lisp" aria-labelledby="lisp-titel">
   <p class="tag">BERLIN 1988 · VOM SCHALTER INS LABOR</p>
-  <p class="lisp-konflikt">„Der Aushang sagt, er fährt. Die Leitstelle sagt, er fällt aus. Was gilt?“</p>
   <div class="wende-text">
     <h2 id="lisp-titel">Am Schalter: erfunden.<br>Im Labor: wirklich gebaut.</h2>
     <p>1987/88 entstand am Berliner Zentralinstitut für Kybernetik und Informationsprozesse ein Spezialprozessor für KI-Programme in LISP. Kein einzelner Chip: Der Prototyp bestand aus großen Leiterkarten, deren Schaltungen von Hand verdrahtet waren. Als erster Host diente eine µVAX; der Robotron K 1840 war als Host vorgesehen.</p>
@@ -41,7 +39,7 @@
     <p><a id="kinnemann-foto" href="https://www.adw-zki.de/docs/2019_fotobuch_kinnemann.pdf#page=10" target="_blank" rel="noopener">Die Karten ansehen: Fotobuch Kinnemann, S. 10</a></p>
   </div>
   <details id="labor">
-    <summary>Prüflabor öffnen: Der Plan hat einen Widerspruch</summary>
+    <summary>Aushang: fährt. Leitstelle: fällt aus. Was gilt? Prüflabor öffnen</summary>
     <p>Der Browser wertet unsere fiktive Zugprüfung live aus. Dieselben Regeln wurden mit <strong>Franz LISP auf einer emulierten DEC VAX-11/780</strong> gegengeprüft, nicht auf einem Nachbau des DDR-Coprozessors. Acht Testfälle lieferten dieselben Ergebnisse und Regelspuren.</p>
     <p class="small"><a href="prueflabor.html">Prüflabor separat öffnen</a> · <a href="franz-lisp-testlauf.txt">Franz-LISP-Testausgabe lesen</a></p>
     <div id="labor-inhalt"></div>
