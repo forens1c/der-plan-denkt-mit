@@ -1,0 +1,26 @@
+PB LABS / FALL ERKNER / GEGENPROBE
+SIMH DEC VAX-11/780, 4.3BSD, Franz LISP 38.92
+Fiktive Meldungen. Keine Emulation des DDR-Coprozessors.
+
+Franz Lisp, Opus 38.92
+-> hole-wert
+-> zugstatus-p
+-> pruefe
+-> pruefe-meldung
+-> (fall offen)nil
+-> (status offen regel r-widerspruch-unbestaetigt zug unbekannt hinweis aushang-bleibt-haengen spur (meldungen gueltig vergleich widerspruch quittung nein))nil
+-> (fall ausfall)nil
+-> (status entschieden regel r-leitstelle-bestaetigt zug faellt-aus spur (meldungen gueltig vergleich widerspruch quittung ja))nil
+-> (fall faehrt)nil
+-> (status entschieden regel r-leitstelle-bestaetigt zug faehrt spur (meldungen gueltig vergleich widerspruch quittung ja))nil
+-> (fall einig-aus)nil
+-> (status konsistent regel r-meldungen-gleich zug faellt-aus spur (meldungen gueltig vergleich gleich))nil
+-> (fall einig-ja)nil
+-> (status konsistent regel r-meldungen-gleich zug faehrt spur (meldungen gueltig vergleich gleich))nil
+-> (fall fehlt)nil
+-> (status offen regel r-daten-unvollstaendig zug unbekannt spur (meldungen geprueft status ungueltig-oder-fehlt))nil
+-> (fall falsche-quittung)nil
+-> (status offen regel r-quittung-ungueltig zug unbekannt spur (meldungen gueltig quittung ungueltig))nil
+-> (fall keine-quittung)nil
+-> (status offen regel r-widerspruch-unbestaetigt zug unbekannt hinweis aushang-bleibt-haengen spur (meldungen gueltig vergleich widerspruch quittung nein))nil
+-> 

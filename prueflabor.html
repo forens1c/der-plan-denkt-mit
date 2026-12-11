@@ -1,0 +1,114 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prüflabor 1988 · Fall Erkner</title><style>
+:root{color-scheme:dark;--ink:#f4edcc;--paper:#252c1d;--line:#87946d;--accent:#f4aa80;--term:#a5ec78}*{box-sizing:border-box}body{max-width:970px;margin:auto;padding:1.2rem;background:var(--paper);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}header{border-top:3px solid var(--ink);padding-top:1rem}header p{font:700 .88rem monospace;color:var(--accent);letter-spacing:.07em;margin:0}h1{font-size:clamp(2.5rem,7vw,5.5rem);line-height:.98;letter-spacing:-.06em;margin:.55rem 0}main{display:grid;grid-template-columns:1fr 1.3fr;gap:1.2rem;margin:1.5rem 0}section,aside{border:1px solid var(--line);padding:1rem;min-width:0}h2{font-size:1.2rem;margin:0 0 .7rem}label{display:block;margin:.65rem 0}select,button,textarea{font:inherit}select{width:100%;margin-top:.25rem;padding:.4rem;color:var(--ink);background:#333d27;border:1px solid var(--line)}button{margin-top:.4rem;padding:.55rem .8rem;background:#efdfb3;color:#20291b;border:0;font-weight:750;cursor:pointer}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}aside{background:#0b160c;color:var(--term);font-family:monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}ol{padding-left:1.45rem;font-size:.86rem;overflow-wrap:anywhere}textarea{width:100%;min-height:8rem;background:#121b12;color:var(--term);font: .85rem/1.45 monospace;padding:.6rem}summary{cursor:pointer;color:var(--accent)}small{font-size:.875rem}@media(max-width:680px){main{grid-template-columns:1fr}}
+</style><style>html.eingebettet body{padding:.35rem 0;max-width:none}html.eingebettet header{display:none}html.eingebettet main{margin:.5rem 0}</style></head><body><script>if(new URLSearchParams(location.search).has("einbettung"))document.documentElement.classList.add("eingebettet");</script><header><p>PB LABS / LISP-PRÜFLABOR / 1988 FIKTIV</p><h1>Der Plan hat einen Widerspruch.</h1><p style="font:inherit;color:inherit;letter-spacing:normal">Ein Zug nach Erkner. Zwei Meldungen. Welche Regel entscheidet?</p></header>
+<main><section><h2>Versuchsakte Erkner</h2><label>Testfall<select id="fall"></select></label><label>Aushang<select id="a"><option value="faehrt">fährt</option><option value="faellt-aus">fällt aus</option><option value="nil">fehlt</option></select></label><label>Leitstelle<select id="l"><option value="faehrt">fährt</option><option value="faellt-aus">fällt aus</option><option value="nil">fehlt</option></select></label><label>Bestätigung<select id="q"><option value="nil">nicht bestätigt</option><option value="t">bestätigt</option><option value="">kein Feld übermittelt</option><option value="vielleicht">ungültiges Feld</option></select></label><button id="go">Meldung prüfen</button></section>
+<aside aria-label="LISP-Terminal"><h2>LISP-TERMINAL</h2><pre id="in"></pre><p id="verdict" aria-live="polite"></p><pre id="out"></pre><h2>Geprüfte COND-Zweige</h2><ol id="trace"></ol></aside></main>
+<details><summary>Gemeinsamer LISP-Quelltext</summary><pre id="src"></pre></details><p><small>Lokaler Browser-Interpreter; kein VAX-Emulator. Die Regeln laufen tatsächlich, die Anzeige ist kein Mitschnitt. Aushang bleibt hängen heißt hier ausdrücklich nicht, dass die Fahrt bestätigt ist.</small></p>
+<script>/* PB Labs: bewusst kleiner, dynamisch gebundener Franz-LISP-Teilumfang. */
+(function(root){
+  'use strict';
+  const NIL=null,T='t',P=(a,d)=>({a,d});
+  const pair=x=>x!==null&&typeof x==='object'&&Object.hasOwn(x,'d');
+  const list=a=>a.reduceRight((d,x)=>P(x,d),NIL);
+  function array(x){const out=[];while(pair(x)){out.push(x.a);x=x.d;}if(x!==NIL)throw Error('Echte Liste erwartet');return out;}
+  const car=x=>x===NIL?NIL:pair(x)?x.a:bad('CAR auf Atom');
+  const cdr=x=>x===NIL?NIL:pair(x)?x.d:bad('CDR auf Atom');
+  function bad(s){throw Error(s);}
+  const bool=x=>x?T:NIL;
+  function show(x){
+    if(x===NIL)return 'nil';
+    if(!pair(x))return String(x);
+    let s='(';for(let j=0;pair(x);j++){s+=(j?' ':'')+show(x.a);x=x.d;}
+    return s+(x===NIL?'':' . '+show(x))+')';
+  }
+  function read(s){
+    if(typeof s!=='string'||s.length>24000)bad('Quelltext zu lang');
+    const ts=s.replace(/;[^\n]*/g,'').match(/[()']|[^\s()']+/g)||[];
+    let i=0;
+    function one(depth){
+      if(depth>100)bad('Ausdruck zu tief');const t=ts[i++];
+      if(t===undefined||t===')'||t==='.')bad('Unerwartetes '+(t??'Dateiende'));
+      if(t==="'")return list(['quote',one(depth+1)]);
+      if(t!=='('){
+        if(!/^[A-Za-z0-9+*\/<>=!?_-]+$/.test(t))bad('Ungültiges Token: '+t);
+        if(t.toLowerCase()==='nil')return NIL;
+        return /^-?\d+$/.test(t)?Number(t):t.toLowerCase();
+      }
+      const a=[];while(ts[i]!==')'){
+        if(ts[i]==='.'&&a.length){i++;const d=one(depth+1);if(ts[i++]!==')')bad('Dotted Pair nicht abgeschlossen');return a.reduceRight((c,b)=>P(b,c),d);}
+        a.push(one(depth+1));
+      }
+      i++;return list(a);
+    }
+    const forms=[];while(i<ts.length)forms.push(one(0));return forms;
+  }
+  function machine(){
+    const globals=new Map(),fun=new Map(),trace=[];let budget=0,depth=0,stack=[];
+    const names=x=>typeof x==='string'&&x!==T;
+    const native=new Map([
+      ['car',[1,car]],['cdr',[1,cdr]],['caar',[1,x=>car(car(x))]],
+      ['cdar',[1,x=>cdr(car(x))]],['cons',[2,P]],['list',[-1,(...xs)=>list(xs)]],
+      ['eq',[2,(x,y)=>bool(x===y)]],['null',[1,x=>bool(x===NIL)]],['not',[1,x=>bool(x===NIL)]]
+    ]);
+    function ev(x,frames){
+      if(--budget<0||depth>120)bad('Auswertungslimit erreicht');
+      if(!pair(x)){
+        if(typeof x!=='string'||x===T)return x;
+        for(const f of frames)if(f.has(x))return f.get(x);
+        if(globals.has(x))return globals.get(x);
+        return bad('Ungebundenes Symbol: '+x);
+      }
+      const [op,...a]=array(x); const ar=n=>{if(a.length!==n)bad(op+': falsche Argumentzahl');};
+      const e=y=>{depth++;try{return ev(y,frames);}finally{depth--;}};
+      const seq=xs=>xs.reduce((_,y)=>e(y),NIL);
+      switch(op){
+        case 'quote': ar(1);return a[0];
+        case 'setq': {ar(2);if(!names(a[0]))bad('Ungültige Variable');const v=e(a[1]),f=frames.find(z=>z.has(a[0]))||globals;f.set(a[0],v);return v;}
+        case 'defun': {
+          const [name,params,...body]=a, p=array(params);
+          if(!names(name)||!p.every(names)||new Set(p).size!==p.length||!body.length)bad('Ungültige Funktion');
+          fun.set(name,[p,body]);return name;
+        }
+        case 'if': if(a.length<2||a.length>3)bad('IF: zwei oder drei Argumente');return e(a[0])!==NIL?e(a[1]):a.length===3?e(a[2]):NIL;
+        case 'and': {let v=T;for(const y of a){v=e(y);if(v===NIL)return NIL;}return v;}
+        case 'or': {for(const y of a){const v=e(y);if(v!==NIL)return v;}return NIL;}
+        case 'cond':
+          for(const row of a){
+            const [test,...body]=array(row),v=e(test);
+            if(stack.at(-1)==='pruefe')trace.push({test:show(test),erfuellt:v!==NIL});
+            if(v!==NIL)return body.length?seq(body):v;
+          }
+          return NIL;
+        default: {
+          const b=native.get(op),g=fun.get(op);
+          if(!b&&!g)bad('Unbekannte Funktion: '+op);
+          if(b){if(b[0]!==-1)ar(b[0]);return b[1](...a.map(e));}
+          ar(g[0].length);const f=new Map(g[0].map((p,i)=>[p,e(a[i])]));stack.push(op);depth++;
+          try{return g[1].reduce((_,y)=>ev(y,[f,...frames]),NIL);}finally{depth--;stack.pop();}
+        }
+      }
+    }
+    return {trace,run(s){trace.length=0;budget=10000;depth=0;stack=[];return read(s).reduce((_,x)=>ev(x,[]),NIL);}};
+  }
+  const api={machine,show,read,array};
+  if(typeof module==='object')module.exports=api;else root.MiniLisp=api;
+})(typeof globalThis==='object'?globalThis:this);
+</script><script>
+const SOURCETEXT="; PB Labs. Fiktiver Versuch, keine echte Fahrplanauskunft.\n; Ein Fall bezieht sich auf genau einen bereits zugeordneten Zug.\n(defun hole-wert (schluessel felder)\n  (cond ((null felder) nil)\n        ((eq (caar felder) schluessel) (cdar felder))\n        (t (hole-wert schluessel (cdr felder)))))\n\n(defun zugstatus-p (wert)\n  (cond ((eq wert 'faehrt) t)\n        ((eq wert 'faellt-aus) t)\n        (t nil)))\n\n(defun pruefe (aushang leitstelle quittung)\n  (cond\n    ((not (and (zugstatus-p aushang) (zugstatus-p leitstelle)))\n     (list 'status 'offen 'regel 'r-daten-unvollstaendig 'zug 'unbekannt\n           'spur '(meldungen geprueft status ungueltig-oder-fehlt)))\n    ((not (or (null quittung) (eq quittung t)))\n     (list 'status 'offen 'regel 'r-quittung-ungueltig 'zug 'unbekannt\n           'spur '(meldungen gueltig quittung ungueltig)))\n    ((eq aushang leitstelle)\n     (list 'status 'konsistent 'regel 'r-meldungen-gleich 'zug aushang\n           'spur '(meldungen gueltig vergleich gleich)))\n    ((null quittung)\n     (list 'status 'offen 'regel 'r-widerspruch-unbestaetigt 'zug 'unbekannt\n           'hinweis 'aushang-bleibt-haengen\n           'spur '(meldungen gueltig vergleich widerspruch quittung nein)))\n    (t\n     (list 'status 'entschieden 'regel 'r-leitstelle-bestaetigt 'zug leitstelle\n           'spur '(meldungen gueltig vergleich widerspruch quittung ja)))))\n\n(defun pruefe-meldung (fall)\n  (pruefe (hole-wert 'aushang fall)\n          (hole-wert 'leitstelle fall)\n          (hole-wert 'bestaetigt fall)))\n";
+const CASES=[{"id":"offen","name":"Ausfall nicht bestätigt","a":"faehrt","l":"faellt-aus","q":"nil","e":"offen r-widerspruch-unbestaetigt unbekannt"},{"id":"ausfall","name":"Ausfall bestätigt","a":"faehrt","l":"faellt-aus","q":"t","e":"entschieden r-leitstelle-bestaetigt faellt-aus"},{"id":"faehrt","name":"Korrektur: Zug fährt doch","a":"faellt-aus","l":"faehrt","q":"t","e":"entschieden r-leitstelle-bestaetigt faehrt"},{"id":"einig-aus","name":"Beide melden Ausfall","a":"faellt-aus","l":"faellt-aus","q":"nil","e":"konsistent r-meldungen-gleich faellt-aus"},{"id":"einig-ja","name":"Beide melden Fahrt","a":"faehrt","l":"faehrt","q":"nil","e":"konsistent r-meldungen-gleich faehrt"},{"id":"fehlt","name":"Leitstellenmeldung fehlt","a":"faehrt","l":"nil","q":"nil","e":"offen r-daten-unvollstaendig unbekannt"},{"id":"falsche-quittung","name":"Quittung mit ungültigem Wert","a":"faehrt","l":"faellt-aus","q":"vielleicht","e":"offen r-quittung-ungueltig unbekannt"},{"id":"keine-quittung","name":"Kein Quittungsfeld übermittelt","a":"faehrt","l":"faellt-aus","q":null,"e":"offen r-widerspruch-unbestaetigt unbekannt"}];
+const E=x=>document.getElementById(x);
+for(const c of CASES){const o=document.createElement('option');o.value=c.id;o.textContent=c.name;E('fall').append(o);}
+const custom=document.createElement('option');custom.value='custom';custom.textContent='Eigene Kombination';E('fall').append(custom);
+const form=(a,l,q)=>"(pruefe-meldung '((ziel . erkner) (aushang . "+a+") (leitstelle . "+l+")"+(q?" (bestaetigt . "+q+")":"")+"))";
+const decode={offen:'OFFEN',entschieden:'ENTSCHIEDEN',konsistent:'KONSISTENT',unbekannt:'Fahrtstatus unbekannt',faehrt:'Zug fährt', 'faellt-aus':'Zug fällt aus'};
+function run(){
+ const m=MiniLisp.machine();m.run(SOURCETEXT);const x=form(E('a').value,E('l').value,E('q').value),y=m.run(x),a=MiniLisp.array(y);
+ E('in').textContent='-> '+x;E('out').textContent=MiniLisp.show(y);
+ E('verdict').textContent=decode[a[1]]+' · '+decode[a[5]];
+ E('trace').replaceChildren();for(const t of m.trace){const li=document.createElement('li');li.textContent=(t.erfuellt?'JA   ':'NEIN ')+t.test;E('trace').append(li);}
+}
+function pick(){const c=CASES.find(x=>x.id===E('fall').value);if(c){E('a').value=c.a;E('l').value=c.l;E('q').value=c.q??'';run();}}
+E('fall').addEventListener('change',pick);E('go').addEventListener('click',run);
+for(const k of ['a','l','q'])E(k).addEventListener('change',()=>{E('fall').value='custom';run();});
+E('src').textContent=SOURCETEXT;pick();
+</script></body></html>

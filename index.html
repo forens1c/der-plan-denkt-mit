@@ -1,5 +1,16 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Ein erfundener Reichsbahn-Versuch, ein tatsächlich gestarteter Robotron."><title>Der Plan denkt mit · Berlin 1988</title><link rel="stylesheet" href="stil.css"><script src="fahrt.js" defer></script></head>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Ein erfundener Reichsbahn-Versuch, ein tatsächlich gestarteter Robotron."><title>Der Plan denkt mit · Berlin 1988</title><link rel="stylesheet" href="stil.css"><script src="fahrt.js" defer></script><style>
+.lisp-wende{border-top:3px solid #a7ad86;padding:2.3rem 0;background:linear-gradient(100deg,#181f1b 0%,transparent 90%)}
+.lisp-wende .wende-text{border-left:4px solid #ce8b65;padding:.3rem 1rem;margin-bottom:1.55rem}
+.lisp-wende h2{max-width:23ch;line-height:1.02}
+.lisp-wende p:not(.tag){max-width:67ch}
+.lisp-wende .lisp-konflikt{font-size:clamp(1.05rem,2.2vw,1.35rem);font-weight:bold;margin:0 0 1.3rem}
+.lisp-wende details{border:1px solid #a7ad86;margin-top:1.3rem;padding:.7rem 1rem;background:#1a2218}
+.lisp-wende summary{color:#f4edcc;font-weight:700;cursor:pointer;padding:.3rem 0}
+.lisp-wende summary:focus-visible{outline:2px solid #ffc092;outline-offset:3px}
+#erkner-rahmen{display:block;width:100%;border:0;margin:.7rem 0 0;height:910px}
+@media(min-width:715px){#erkner-rahmen{height:540px}}
+</style></head>
 <body><header class="mast"><div>PB LABS <span> / </span> TECHNISCHE GEGENPROBE</div><div>BERLIN · 1988 <span> / </span> FIKTION</div></header>
 <main><section class="hero"><div>
 <p class="tag">ALEXANDERPLATZ · VERSUCHSBETRIEB</p><h1>Der Plan<br>denkt mit<span>.</span></h1>
@@ -19,7 +30,48 @@
 <li><div class="choices"><button type="button" id="d1" disabled>1 · Erkner</button><button type="button" id="d2" disabled>2 · Schöneweide</button></div><span>Nur die Ziffer wird eingetippt. Danach fragt das Programm nach der frühesten Abfahrt.</span></li>
 <li><button type="button" id="time" disabled>Uhrzeit eingeben</button><span>Vier Ziffern im Format HHMM. Das Programm sucht die erste passende Abfahrt und zeigt Ankunft und Umstiege.</span></li>
 </ol></div></div></section>
+
+<section class="lisp-wende" id="lisp" aria-labelledby="lisp-titel">
+  <p class="tag">BERLIN 1988 · VOM SCHALTER INS LABOR</p>
+  <p class="lisp-konflikt">„Der Aushang sagt, er fährt. Die Leitstelle sagt, er fällt aus. Was gilt?“</p>
+  <div class="wende-text">
+    <h2 id="lisp-titel">Am Schalter: erfunden.<br>Im Labor: wirklich gebaut.</h2>
+    <p>1987/88 entstand am Berliner Zentralinstitut für Kybernetik und Informationsprozesse ein Spezialprozessor für KI-Programme in LISP. Kein einzelner Chip: Der Prototyp bestand aus großen Leiterkarten, deren Schaltungen von Hand verdrahtet waren. Als erster Host diente eine µVAX; der Robotron K 1840 war als Host vorgesehen.</p>
+    <p>Eine Abschätzung per Emulator ergab laut Projektbeteiligtem Georg Kinnemann für typische LISP-Programme etwa die dreifache Geschwindigkeit gegenüber dem K 1840 allein. Das war kein Benchmark auf dem fertigen Gespann.</p>
+    <p><a id="kinnemann-foto" href="https://www.adw-zki.de/docs/2019_fotobuch_kinnemann.pdf#page=10" target="_blank" rel="noopener">Die Karten ansehen: Fotobuch Kinnemann, S. 10</a></p>
+  </div>
+  <details id="labor">
+    <summary>Prüflabor öffnen: Der Plan hat einen Widerspruch</summary>
+    <p>Der Browser wertet unsere fiktive Zugprüfung live aus. Dieselben Regeln wurden mit <strong>Franz LISP auf einer emulierten DEC VAX-11/780</strong> gegengeprüft, nicht auf einem Nachbau des DDR-Coprozessors. Acht Testfälle lieferten dieselben Ergebnisse und Regelspuren.</p>
+    <p class="small"><a href="prueflabor.html">Prüflabor separat öffnen</a> · <a href="franz-lisp-testlauf.txt">Franz-LISP-Testausgabe lesen</a></p>
+    <div id="labor-inhalt"></div>
+  </details>
+</section>
+<script>
+(() => {
+  const panel = document.getElementById('labor');
+  panel.addEventListener('toggle', () => {
+    if (!panel.open || document.getElementById('erkner-rahmen')) return;
+    const frame = document.createElement('iframe');
+    frame.id = 'erkner-rahmen';
+    frame.title = 'Interaktives LISP-Prüflabor: Fall Erkner';
+    frame.addEventListener('load', () => {
+      const doc = frame.contentDocument;
+      const resize = () => {
+        if (!panel.open || !doc?.body) return;
+        const height = Math.ceil(doc.body.getBoundingClientRect().height);
+        if (height > 0) frame.style.height = (height + 2) + 'px';
+      };
+      if (doc?.body && window.ResizeObserver) new ResizeObserver(resize).observe(doc.body);
+      panel.addEventListener('toggle', resize);
+      resize();
+    }, {once: true});
+    frame.src = 'prueflabor.html?einbettung=1';
+    document.getElementById('labor-inhalt').append(frame);
+  });
+})();
+</script>
 <section class="facts"><p class="tag">WERKSTATTBERICHT</p><h2>Was davon stimmt?</h2>
-<div class="notes"><div><h3>Historisch belegt</h3><p>Den <a href="https://computermuseum.htw-berlin.de/exhibit/W/2012/11/00185">Robotron A 5120</a> gab es ab 1982, später auch mit 64 KiB. SCP wurde von Diskette in Laufwerk A gestartet. Das <a href="https://www.slub-dresden.de/ueber-uns/presse/pressebilder/pressebilder-zu-100-jahren-deutsche-fotothek">Bahnsteigfoto von Rudi Meisel</a> und <a href="https://www.ddr-museum.de/en/objects/91016575">Axel Bertrams Berlin-Plakat von 1987</a> waren Bildvorlagen.</p><p>1987/88 erprobte das Zentralinstitut für Kybernetik einen <a href="https://www.adw-zki.de/pubs/2019_10_KI-Computer.pdf">LISP-Spezialprozessor für den Robotron K 1840</a>. Das war ein anderes Gerät und ein anderes Projekt.</p></div>
+<div class="notes"><div><h3>Historisch belegt</h3><p>Den <a href="https://computermuseum.htw-berlin.de/exhibit/W/2012/11/00185">Robotron A 5120</a> gab es ab 1982, später auch mit 64 KiB. SCP wurde von Diskette in Laufwerk A gestartet. Das <a href="https://www.slub-dresden.de/ueber-uns/presse/pressebilder/pressebilder-zu-100-jahren-deutsche-fotothek">Bahnsteigfoto von Rudi Meisel</a> und <a href="https://www.ddr-museum.de/en/objects/91016575">Axel Bertrams Berlin-Plakat von 1987</a> waren Bildvorlagen.</p><p>Mehr zur tatsächlichen KI-Forschung steht im <a href="#lisp">Abschnitt über den LISP-Coprozessor</a>.</p></div>
 <div><h3>Erfunden, aber lauffähig</h3><p>Die Reichsbahn-Kampagne, die Schaltergeschichte und die Abfahrtszeiten sind erfunden. Die Auskunft ist heute geschriebenes BASIC: feste Zeiten und Regeln, kein Sprachmodell.</p><p><a href="https://github.com/olliy78/k1520emu/releases/tag/v0.3.0">K1520emu 0.3.0</a>: von Diskette gebootet, Programm geladen, beide Strecken sowie ungültige Uhrzeit und fehlende Verbindung geprüft. Der Kaltstart bis <code>A&gt;</code> umfasst rund 12,45 Mio. emulierte Takte; die Vorführung setzt das mit rund fünf Sekunden an.</p><p><a href="AUSKUNFT.BAS" download>Eigenen BASIC-Quelltext herunterladen</a></p></div></div>
 </section></main><footer><strong>MIT SOZIALISTISCHEM GRUSS</strong><span>PB LABS · FIKTIVE REISEAUSKUNFT</span></footer></body></html>
